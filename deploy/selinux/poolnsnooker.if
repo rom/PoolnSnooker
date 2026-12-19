@@ -1,0 +1,54 @@
+## <summary>PoolnSnooker web game server.</summary>
+
+########################################
+## <summary>
+##	Read the PoolnSnooker configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`poolnsnooker_read_config',`
+	gen_require(`
+		type poolnsnooker_etc_t;
+	')
+	files_search_etc($1)
+	list_dirs_pattern($1, poolnsnooker_etc_t, poolnsnooker_etc_t)
+	read_files_pattern($1, poolnsnooker_etc_t, poolnsnooker_etc_t)
+')
+
+########################################
+## <summary>
+##	Install TLS certificates for PoolnSnooker
+##	(e.g. for a certbot deploy hook domain).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`poolnsnooker_manage_certs',`
+	gen_require(`
+		type poolnsnooker_etc_t, poolnsnooker_cert_t;
+	')
+	files_search_etc($1)
+	search_dirs_pattern($1, poolnsnooker_etc_t, poolnsnooker_etc_t)
+	manage_files_pattern($1, poolnsnooker_cert_t, poolnsnooker_cert_t)
+')
+
+########################################
+## <summary>
+##	Manage the ACME webroot in the PoolnSnooker state directory
+##	(certbot --webroot).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`poolnsnooker_manage_var_lib',`
+	gen_require(`
+		type poolnsnooker_var_lib_t;
+	')
+	files_search_var_lib($1)
+	manage_dirs_pattern($1, poolnsnooker_var_lib_t, poolnsnooker_var_lib_t)
+	manage_files_pattern($1, poolnsnooker_var_lib_t, poolnsnooker_var_lib_t)
+')

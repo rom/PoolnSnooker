@@ -1,0 +1,11 @@
+{
+  "name": "PoolnSnooker",
+  "short_name": "PoolnSnooker",
+  "description": "Pool and snooker against the computer in eight venues.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#06120c",
+  "theme_color": "#06120c",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

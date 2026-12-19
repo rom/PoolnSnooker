@@ -1,0 +1,6 @@
+/usr/local/bin/poolnsnooker                      --  gen_context(system_u:object_r:poolnsnooker_exec_t,s0)
+/etc/poolnsnooker(/.*)?                              gen_context(system_u:object_r:poolnsnooker_etc_t,s0)
+/etc/poolnsnooker/tls(/.*)?                          gen_context(system_u:object_r:poolnsnooker_cert_t,s0)
+/var/lib/poolnsnooker(/.*)?                          gen_context(system_u:object_r:poolnsnooker_var_lib_t,s0)
+/usr/lib/systemd/system/poolnsnooker.*           --  gen_context(system_u:object_r:poolnsnooker_unit_file_t,s0)
+/etc/systemd/system/poolnsnooker.*               --  gen_context(system_u:object_r:poolnsnooker_unit_file_t,s0)

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#06120c">
+  <meta name="description" content="PoolnSnooker: pool and snooker against the computer in eight venues.">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>PoolnSnooker</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="modulepreload" href="js/main.js">
+</head>
+<body>
+  <canvas id="stage" aria-label="The table"></canvas>
+  <div id="hud-root"></div>
+  <main id="app" aria-live="polite"></main>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <noscript><p class="noscript">PoolnSnooker needs JavaScript.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

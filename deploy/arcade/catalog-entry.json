@@ -1,0 +1,56 @@
+{
+  "id": "poolnsnooker",
+  "title": "PoolnSnooker",
+  "tagline": "Pool and snooker against the house",
+  "description": "8-Ball, 9-Ball, 10-Ball, UK 8-Ball, Snooker and Six-Red Snooker against sixteen computer opponents with real ball physics: spin, swerve, cushions and jaws. Play in an English pub, a cellar, a downtown pool hall, a tiki beach bar, a riverboat, a snooker club, a Las Vegas casino or a skyline penthouse. Six difficulties from Super Easy to Insane, a World Tour, XP and levels.",
+  "genre": "Sports",
+  "color": "#1d6e3c",
+  "cover": "poolnsnooker.jpg",
+  "players": "1",
+  "tags": ["pool", "snooker", "6 rule sets", "8 venues", "6 difficulties", "gamepad", "touch"],
+  "command": "poolnsnooker",
+  "args": [
+    "-listen", "{address}",
+    "-port", "{port}",
+    "-data-dir", "{data}",
+    "-trusted-proxies", "127.0.0.1/32,::1/128"
+  ],
+  "healthPath": "/healthz",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": ["/api/scores?difficulty=all"],
+    "list": "entries",
+    "name": "name",
+    "score": "score",
+    "date": "date",
+    "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    { "keys": "Mouse", "action": "Move to aim, press and pull back to shoot, wheel for fine aim" },
+    { "keys": "Touch", "action": "Drag to aim, pull the power bar and let go" },
+    { "keys": "← → / Q E", "action": "Aim, fine aim" },
+    { "keys": "↑ ↓", "action": "Power" },
+    { "keys": "Space", "action": "Shoot, place the cue ball, confirm" },
+    { "keys": "I J K L / O", "action": "Spin, centre the tip" },
+    { "keys": "Shift", "action": "Fast forward" },
+    { "keys": "Esc / P", "action": "Pause menu" }
+  ],
+  "keys": {
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "a": "Space",
+    "b": "KeyP",
+    "x": "KeyG",
+    "y": "KeyO",
+    "start": "Enter",
+    "select": "KeyH"
+  },
+  "source": {
+    "repo": "https://github.com/rom/PoolnSnooker",
+    "build": "make build",
+    "install": ["bin/poolnsnooker:poolnsnooker"]
+  }
+}
