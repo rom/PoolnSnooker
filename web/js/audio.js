@@ -1202,70 +1202,6 @@ const SFX = {
     e._tn(t, d, { type: 'sawtooth', f: 196, g: 0.12, a: 0.01, d: 0.22 });
     e._tn(t + 0.22, d, { type: 'sawtooth', f: 147, g: 0.12, a: 0.01, d: 0.35 });
   },
-  deal(e, t, o) {
-    const d = e._out(o.pan, 0.06);
-    e._nz(t, d, { type: 'bandpass', f: 1500, f2: 5200, sw: 0.09, q: 0.9, g: 0.55, a: 0.006, d: 0.1 });
-    e._nz(t + 0.085, d, { type: 'highpass', f: 3000, g: 0.4, a: 0.001, d: 0.03 });
-    e._tn(t + 0.088, d, { f: 190, f2: 110, g: 0.18, d: 0.05 });
-  },
-  flip(e, t, o) {
-    const d = e._out(o.pan, 0.06);
-    e._nz(t, d, { type: 'bandpass', f: 2500, f2: 6500, sw: 0.05, q: 1.2, g: 0.4, a: 0.002, d: 0.05 });
-    e._nz(t + 0.04, d, { type: 'highpass', f: 4500, g: 0.45, a: 0.0008, d: 0.025 });
-    e._tn(t + 0.042, d, { type: 'triangle', f: 1400, f2: 900, g: 0.06, d: 0.02 });
-  },
-  shuffle(e, t, o) {
-    const d = e._out(o.pan, 0.08), n = 30;
-    for (let i = 0; i < n; i++) {
-      const x = i / n;
-      e._nz(t + 0.55 * (x * 0.7 + 0.3 * x * x) + Math.random() * 0.006, d,
-        { type: 'bandpass', f: 2200 + Math.random() * 2600, q: 2, g: 0.16 + Math.random() * 0.14, a: 0.0008, d: 0.018 });
-    }
-    e._nz(t + 0.6, d, { type: 'lowpass', f: 3500, f2: 900, sw: 0.3, q: 0.6, g: 0.3, a: 0.05, d: 0.25 });
-    e._nz(t + 0.92, d, { type: 'bandpass', f: 1300, q: 1, g: 0.45, a: 0.001, d: 0.04 });
-    e._tn(t + 0.92, d, { f: 160, f2: 90, g: 0.22, d: 0.07 });
-  },
-  chip(e, t, o) { e._chip(t, e._out(o.pan, 0.1), 0.95 + Math.random() * 0.12, 2.4); },
-  chips(e, t, o) {
-    const a = clamp(o.amount ?? 0.5, 0, 1), d = e._out(o.pan, 0.1), n = Math.round(3 + a * 10);
-    if (a > 0.25) e._nz(t, d, { type: 'lowpass', f: 1200, f2: 500, sw: 0.25, q: 0.5, g: 0.12 + 0.1 * a, a: 0.02, d: 0.25 });
-    let ti = t + 0.03;
-    for (let i = 0; i < n; i++) {
-      e._chip(ti, d, 0.9 + Math.random() * 0.22, (1 - (i / n) * 0.5) * (0.7 + Math.random() * 0.3));
-      ti += 0.018 + Math.random() * 0.045;
-    }
-  },
-  check(e, t, o) {
-    const d = e._out(o.pan, 0.05);
-    [0, 0.13].forEach((k, i) => {
-      const g = i ? 0.7 : 1;
-      e._tn(t + k, d, { f: 150, f2: 70, glide: 0.06, g: 0.6 * g, a: 0.002, d: 0.13 });
-      e._nz(t + k, d, { type: 'lowpass', f: 900, q: 0.8, g: 0.45 * g, a: 0.001, d: 0.05 });
-    });
-  },
-  call(e, t, o) { SFX.chips(e, t, { ...o, amount: 0.35 }); },
-  raise(e, t, o) {
-    const d = e._out(o.pan, 0.1);
-    e._nz(t, d, { type: 'bandpass', f: 500, f2: 1800, sw: 0.3, q: 0.8, g: 0.18, a: 0.08, d: 0.22 });
-    SFX.chips(e, t + 0.12, { ...o, amount: Math.max(0.6, o.amount ?? 0.6) });
-  },
-  fold(e, t, o) {
-    const d = e._out(o.pan, 0.06);
-    e._nz(t, d, { type: 'bandpass', f: 3800, f2: 700, sw: 0.28, q: 0.8, g: 0.4, a: 0.03, d: 0.22 });
-    e._nz(t + 0.06, d, { type: 'bandpass', f: 3000, f2: 800, sw: 0.2, q: 0.8, g: 0.22, a: 0.02, d: 0.18 });
-    e._nz(t + 0.27, d, { type: 'lowpass', f: 700, q: 0.7, g: 0.3, a: 0.002, d: 0.05 });
-  },
-  allin(e, t, o) {
-    const d = e._out(o.pan, 0.25);
-    e._duck(t, 0.55, 1.6);
-    e._nz(t, d, { type: 'lowpass', f: 250, f2: 7000, sw: 0.7, q: 2, g: 0.5, a: 0.68, d: 0.25 });
-    e._hit('swell', t, d, 0.45);
-    e._tn(t + 0.7, d, { f: 80, f2: 38, glide: 0.5, g: 0.8, a: 0.004, d: 0.9 });
-    e._hit('timp', t + 0.7, d, 0.6);
-    e._hit('crash', t + 0.7, d, 0.25);
-    [48, 55, 60, 63].forEach((m) => e.synth.brass(t + 0.7, m, 0.55, 0.75, d));
-    SFX.chips(e, t + 0.75, { pan: o.pan, amount: 1 });
-  },
   win(e, t, o) {
     const d = e._out(o.pan, 0.25);
     e._duck(t, 0.4, 1.3);
@@ -1284,7 +1220,6 @@ const SFX = {
     e._hit('timp', t + 1.12, d, 0.7);
     e._hit('crash', t + 1.12, d, 0.3);
     [84, 88, 91, 96, 100].forEach((m, i) => e.synth.bell(t + 1.15 + i * 0.07, m, 0.8, 0.4, d));
-    SFX.chips(e, t + 1.3, { pan: o.pan, amount: 1 });
   },
   lose(e, t, o) {
     const d = e._out(o.pan, 0.3);
@@ -1534,7 +1469,7 @@ export class AudioEngine {
     } catch { /* ignore */ }
   }
 
-  /** Play a sound effect. opts.pan -1..1, opts.amount 0..1 (chips), opts.delay seconds. */
+  /** Play a sound effect. opts.pan -1..1, opts.amount 0..1, opts.delay seconds. */
   sfx(name, opts = {}) {
     try {
       const fn = SFX[name];
@@ -1607,12 +1542,6 @@ export class AudioEngine {
     const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
     src.buffer = buf; src.playbackRate.value = rate; g.gain.value = vel;
     src.connect(g); g.connect(dest); src.start(t);
-  }
-
-  _chip(t, d, pm, g) {
-    this._nz(t, d, { type: 'bandpass', f: 4800 * pm, q: 2.2, g: 0.55 * g, a: 0.0005, d: 0.018 });
-    [2650, 4120, 6080].forEach((f, k) => this._tn(t, d, { f: f * pm * (1 + (Math.random() - 0.5) * 0.02), g: (0.16 / (k + 1)) * g, a: 0.0005, d: 0.07 - k * 0.015 }));
-    this._tn(t, d, { type: 'triangle', f: 950 * pm, g: 0.08 * g, a: 0.0005, d: 0.025 });
   }
 
   /** Briefly lower the music under a fanfare. */

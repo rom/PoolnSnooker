@@ -29,8 +29,8 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
-/** Format chips: 1234567 -> "1,234,567"; compact=true -> "1.2M". */
-export function chips(n, compact = false) {
+/** Format a number: 1234567 -> "1,234,567"; compact=true -> "1.2M". */
+export function fmtNum(n, compact = false) {
   n = Math.round(Number(n) || 0);
   if (compact && Math.abs(n) >= 100000) {
     const units = [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
@@ -93,7 +93,7 @@ export function modal(opts) {
 export function topModal() { return modalStack[modalStack.length - 1] || null; }
 
 /** Animate a number in an element from its current value to `to`. */
-export function countTo(el, to, ms = 600, fmt = (v) => chips(v)) {
+export function countTo(el, to, ms = 600, fmt = (v) => fmtNum(v)) {
   const from = Number(el.dataset.value || 0);
   el.dataset.value = String(to);
   if (ms <= 0 || from === to) { el.textContent = fmt(to); return; }
