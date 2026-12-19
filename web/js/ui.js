@@ -67,6 +67,7 @@ export function modal(opts) {
     closed = true;
     modalStack = modalStack.filter((m) => m !== api);
     wrap.classList.remove('in');
+    wrap.classList.add('closing');
     setTimeout(() => wrap.remove(), 250);
     if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true });
     opts.onClose && opts.onClose();

@@ -107,6 +107,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 .25rem
 .modal-wrap { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; background: #0009; backdrop-filter: blur(4px);
   opacity: 0; transition: opacity .25s; pointer-events: auto; }
 .modal-wrap.in { opacity: 1; }
+.modal-wrap.closing { pointer-events: none; }
 .modal { width: min(32rem, 100%); max-height: calc(100vh - 2rem); overflow: auto; padding: 1.6rem 1.8rem; border-radius: calc(var(--radius) * 2);
   background: var(--panel-solid); border: 1px solid var(--line); box-shadow: 0 2rem 5rem #000c, inset 0 1px 0 #ffffff14;
   transform: translateY(1rem) scale(.97); transition: transform .3s cubic-bezier(.2,.9,.3,1.2); }

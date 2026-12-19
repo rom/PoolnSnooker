@@ -492,7 +492,7 @@ function pauseMenu() {
       { label: 'Rules & controls', onClick: (c) => { c(); g.pause(true); modal({ title: 'How to play', body: helpBody(), className: 'modal-wide', actions: [{ label: 'Close', primary: true }], onClose: resume }); } },
       { label: 'Quit match', className: 'btn-danger', onClick: (c) => { c(); quitMatch(); } },
     ],
-    onClose: () => { if (game === g && !g.quitting) setTimeout(() => { if (!document.querySelector('.modal-wrap')) resume(); }, 0); },
+    onClose: () => { if (game === g && !g.quitting) setTimeout(() => { if (!document.querySelector('.modal-wrap:not(.closing)')) resume(); }, 0); },
   });
 }
 

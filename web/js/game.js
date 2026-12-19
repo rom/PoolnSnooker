@@ -822,6 +822,7 @@ export class Game {
   }
 
   flashScore(p) {
+    if (!this.hudEl) return;
     const el = this.el.pp[p].querySelector('.pp-pts');
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   }

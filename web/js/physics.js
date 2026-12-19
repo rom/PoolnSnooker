@@ -120,6 +120,7 @@ export function makeBall(id, x, y) {
 
 const STOP_V = 0.004; // m/s
 const STOP_W = 0.15; // rad/s
+const CONTACT_SLOP = 0.001; // m, see substep()
 
 /**
  * The simulation. `table` from buildTable, `balls` from makeBall.
@@ -208,19 +209,27 @@ export class Sim {
       b.x += b.vx * h; b.y += b.vy * h;
       if (this.trackRotation) { b.rx += b.wx * h; b.ry += b.wy * h; b.rz += b.wz * h; }
     }
-    // 2. ball-ball collisions
-    const n = balls.length, D = 2 * R, D2 = D * D;
-    for (let i = 0; i < n; i++) {
-      const a = balls[i];
-      if (!a.on) continue;
-      for (let j = i + 1; j < n; j++) {
-        const b = balls[j];
-        if (!b.on || (!a.moving && !b.moving)) continue;
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 >= D2 || d2 === 0) continue;
-        this.collide(a, b, dx, dy, Math.sqrt(d2), s, R);
+    // 2. ball-ball collisions. Balls closer than CONTACT_SLOP count as
+    // touching when they approach each other, and the pass repeats until no
+    // pair approaches: an impact then travels through a cluster of touching
+    // balls within one step, as it does in a real rack, instead of
+    // chaining one pair per step like a Newton's cradle.
+    const n = balls.length, D = 2 * R + CONTACT_SLOP, D2 = D * D;
+    for (let it = 0; it < 6; it++) {
+      let hit = false;
+      for (let i = 0; i < n; i++) {
+        const a = balls[i];
+        if (!a.on) continue;
+        for (let j = i + 1; j < n; j++) {
+          const b = balls[j];
+          if (!b.on || (!a.moving && !b.moving)) continue;
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= D2 || d2 === 0) continue;
+          if (this.collide(a, b, dx, dy, Math.sqrt(d2), s, R)) hit = true;
+        }
       }
+      if (!hit) break;
     }
     // 3. cushions, jaws and pockets
     for (const b of balls) {
@@ -270,11 +279,14 @@ export class Sim {
   collide(a, b, dx, dy, d, s, R) {
     const nx = dx / d, ny = dy / d;
     // separate the overlap
+    const vrel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+    // Overlapping balls are pushed apart. Approaching balls within the
+    // contact slop are put exactly into contact, so they pass the impulse on.
     const pen = 2 * R - d;
+    if (pen < 0 && vrel <= 0) return false;
     a.x -= nx * pen * 0.5; a.y -= ny * pen * 0.5;
     b.x += nx * pen * 0.5; b.y += ny * pen * 0.5;
-    const vrel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-    if (vrel <= 0) return;
+    if (vrel <= 0) return false;
     const jn = ((1 + s.eBall) / 2) * vrel;
     a.vx -= jn * nx; a.vy -= jn * ny;
     b.vx += jn * nx; b.vy += jn * ny;
@@ -295,7 +307,8 @@ export class Sim {
       if (L.firstContact !== null) { L.ballsHit.add(a.id); L.ballsHit.add(b.id); }
       L.contacts.push([a.id, b.id]);
     }
-    this.emit({ type: 'ball', a: a.id, b: b.id, speed: vrel, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    if (vrel > 0.03) this.emit({ type: 'ball', a: a.id, b: b.id, speed: vrel, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    return true;
   }
 
   cushions(b, s, R) {
