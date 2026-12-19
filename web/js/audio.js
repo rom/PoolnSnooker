@@ -1,5 +1,5 @@
 /**
- * BackroomPoker – procedural audio engine.
+ * PoolnSnooker – procedural audio engine.
  *
  * Everything is synthesised in real time with WebAudio: no audio files.
  *  - Music: a lookahead step sequencer drives small synth voices (piano, e-piano,
@@ -12,7 +12,7 @@
  *    (for crossfades) -> tension filter -> ducking -> music volume, a generated
  *    convolution reverb, glue compressor, brick-wall limiter and a bounded soft
  *    clipper so the output can never exceed full scale.
- *  - SFX: cards, chips, knocks, whooshes and small brass/bell fanfares.
+ *  - SFX: cue strikes, ball clicks, cushions, pockets, applause and small fanfares.
  *
  * All public methods fail silently when WebAudio is unavailable.
  */
@@ -902,7 +902,7 @@ const SONGS = {
   },
 };
 
-const TRACK_ORDER = ['menu', 'vegas', 'kitchen', 'cellar', 'saloon', 'riverboat', 'montecarlo', 'speakeasy', 'penthouse'];
+const TRACK_ORDER = ['menu', 'saloon', 'cellar', 'speakeasy', 'riverboat', 'montecarlo', 'vegas', 'penthouse', 'kitchen'];
 
 /* ------------------------------------------------------------- song player */
 
@@ -1148,6 +1148,60 @@ class SongPlayer {
 const PENTA = [84, 86, 88, 91, 93, 96, 98, 100];
 
 const SFX = {
+  // --- pool and snooker -------------------------------------------------
+  // o.v: impact strength 0..1, o.pan: stereo position
+  cue(e, t, o) {
+    const v = clamp(o.v ?? 0.6, 0.05, 1), d = e._out(o.pan, 0.05);
+    e._nz(t, d, { type: 'bandpass', f: 1800 + v * 1400, q: 1.1, g: 0.35 + v * 0.45, a: 0.0006, d: 0.035 });
+    e._tn(t, d, { type: 'triangle', f: 520 + v * 180, f2: 300, g: 0.12 + v * 0.18, a: 0.0005, d: 0.05 });
+    e._nz(t, d, { type: 'lowpass', f: 600, g: 0.25 * v, a: 0.001, d: 0.06 });
+  },
+  clack(e, t, o) {
+    // phenolic resin: a bright click with a short ring
+    const v = clamp(o.v ?? 0.5, 0.03, 1), d = e._out(o.pan, 0.08);
+    const pm = 0.96 + Math.random() * 0.08;
+    e._nz(t, d, { type: 'bandpass', f: 3600 * pm, q: 1.6, g: 0.25 + v * 0.75, a: 0.0003, d: 0.012 + v * 0.01 });
+    [2380, 3950, 5600].forEach((f, k) => e._tn(t, d, { f: f * pm, g: (0.1 + v * 0.22) / (k + 1), a: 0.0003, d: 0.03 + v * 0.03 - k * 0.006 }));
+  },
+  cushion(e, t, o) {
+    const v = clamp(o.v ?? 0.5, 0.03, 1), d = e._out(o.pan, 0.06);
+    e._nz(t, d, { type: 'lowpass', f: 380 + v * 300, q: 0.8, g: 0.3 + v * 0.6, a: 0.002, d: 0.08 });
+    e._tn(t, d, { f: 120 + v * 40, f2: 70, g: 0.2 + v * 0.35, a: 0.002, d: 0.09 });
+  },
+  jaw(e, t, o) {
+    const v = clamp(o.v ?? 0.5, 0.03, 1), d = e._out(o.pan, 0.06);
+    e._nz(t, d, { type: 'bandpass', f: 900, q: 1.4, g: 0.25 + v * 0.5, a: 0.001, d: 0.05 });
+    e._tn(t, d, { type: 'triangle', f: 260, f2: 160, g: 0.2 * v + 0.05, a: 0.001, d: 0.06 });
+  },
+  pocket(e, t, o) {
+    // the ball drops through the leather and rolls down the return
+    const v = clamp(o.v ?? 0.5, 0.1, 1), d = e._out(o.pan, 0.12);
+    e._nz(t, d, { type: 'lowpass', f: 520, q: 1, g: 0.55, a: 0.002, d: 0.09 });
+    e._tn(t, d, { f: 150, f2: 85, g: 0.4, a: 0.002, d: 0.12 });
+    e._nz(t + 0.1, d, { type: 'bandpass', f: 1400, q: 2, g: 0.18 * v + 0.08, a: 0.001, d: 0.02 });
+    for (let i = 0; i < 6; i++) e._nz(t + 0.16 + i * 0.055 + Math.random() * 0.01, d, { type: 'bandpass', f: 700 + Math.random() * 400, q: 1.5, g: 0.13 * (1 - i / 7), a: 0.002, d: 0.035 });
+  },
+  chalk(e, t, o) {
+    const d = e._out(o.pan, 0.03);
+    for (let i = 0; i < 5; i++) e._nz(t + i * 0.06, d, { type: 'highpass', f: 2500, q: 0.6, g: 0.12, a: 0.01, d: 0.05 });
+  },
+  rack(e, t, o) {
+    const d = e._out(0, 0.08);
+    for (let i = 0; i < 14; i++) SFX.clack(e, t + i * 0.035 + Math.random() * 0.02, { v: 0.15 + Math.random() * 0.2, pan: (Math.random() - 0.5) * 0.5 });
+    e._nz(t + 0.55, d, { type: 'lowpass', f: 300, g: 0.3, a: 0.01, d: 0.1 });
+  },
+  applause(e, t, o) {
+    const d = e._out(0, 0.35), n = Math.round(60 * (o.amount ?? 1));
+    for (let i = 0; i < n; i++) {
+      const x = Math.random();
+      e._nz(t + x * 2.2, d, { type: 'bandpass', f: 1200 + Math.random() * 2200, q: 1.2, g: 0.12 * (1 - x * 0.6), a: 0.001, d: 0.02 });
+    }
+  },
+  foul(e, t, o) {
+    const d = e._out(0, 0.2);
+    e._tn(t, d, { type: 'sawtooth', f: 196, g: 0.12, a: 0.01, d: 0.22 });
+    e._tn(t + 0.22, d, { type: 'sawtooth', f: 147, g: 0.12, a: 0.01, d: 0.35 });
+  },
   deal(e, t, o) {
     const d = e._out(o.pan, 0.06);
     e._nz(t, d, { type: 'bandpass', f: 1500, f2: 5200, sw: 0.09, q: 0.9, g: 0.55, a: 0.006, d: 0.1 });

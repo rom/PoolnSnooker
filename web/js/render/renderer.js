@@ -52,8 +52,8 @@ export class Renderer {
 
   layout() {
     const c = this.canvas;
-    const W = c.clientWidth || window.innerWidth, H = c.clientHeight || window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, QUALITY_DPR[this.quality] || 2);
+    const W = this.fixed ? this.fixed.W : c.clientWidth || window.innerWidth, H = this.fixed ? this.fixed.H : c.clientHeight || window.innerHeight;
+    const dpr = this.fixed ? this.fixed.dpr || 1 : Math.min(window.devicePixelRatio || 1, QUALITY_DPR[this.quality] || 2);
     if (!this.dirty && W === this.W && H === this.H && dpr === this.dpr) return;
     this.W = W; this.H = H; this.dpr = dpr;
     c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);

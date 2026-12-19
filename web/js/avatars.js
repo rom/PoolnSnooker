@@ -1,5 +1,5 @@
 /**
- * BackroomPoker – procedural illustrated avatar portraits.
+ * PoolnSnooker – procedural illustrated avatar portraits.
  *
  * avatarSVG({ seed }) returns a complete <svg viewBox="0 0 200 200"> head-and-shoulders
  * portrait. Output is deterministic for a seed; the 16 table characters (and 'player')
@@ -86,7 +86,7 @@ const NAMED = {
 };
 
 /** Build the full spec for a seed. */
-function resolveSpec(spec) {
+export function resolveSpec(spec) {
   const s = typeof spec === 'string' ? { seed: spec } : spec || {};
   const seed = String(s.seed ?? 'player');
   const base = NAMED[seed.toLowerCase()];

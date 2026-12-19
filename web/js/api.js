@@ -1,4 +1,4 @@
-// JSON API client.
+// JSON API client for the PoolnSnooker server.
 
 async function call(method, path, body) {
   const opts = { method, headers: {}, credentials: 'same-origin', cache: 'no-store' };
@@ -10,7 +10,7 @@ async function call(method, path, body) {
   try {
     res = await fetch(path, opts);
   } catch {
-    throw new Error('The card room cannot be reached. Check your connection.');
+    throw new Error('The club cannot be reached. Check your connection.');
   }
   let data = null;
   try { data = await res.json(); } catch { /* empty */ }
@@ -26,13 +26,11 @@ export const api = {
   info: () => call('GET', 'api/info'),
   scores: (difficulty = 'all', limit) => call('GET', `api/scores?difficulty=${encodeURIComponent(difficulty)}${limit ? `&limit=${limit}` : ''}`),
   profile: (name) => call('GET', `api/profile?name=${encodeURIComponent(name)}`),
-  create: (cfg) => call('POST', 'api/games', cfg),
-  game: (id) => call('GET', `api/games/${id}`),
-  next: (id) => call('POST', `api/games/${id}/next`, {}),
-  act: (id, action, amount = 0) => call('POST', `api/games/${id}/act`, { action, amount }),
-  draw: (id, discard) => call('POST', `api/games/${id}/draw`, { discard }),
-  quit: (id) => call('POST', `api/games/${id}/quit`, {}),
+  /** setup: { name, rules, venue, difficulty, raceTo, opponent, tour } */
+  create: (setup) => call('POST', 'api/matches', setup),
+  frame: (id, report) => call('POST', `api/matches/${id}/frames`, report),
+  quit: (id) => call('POST', `api/matches/${id}/quit`, {}),
   // The arcade launcher watches POSTs to /api/scores to know a round ended;
   // "score" is informational (the server uses its own).
-  submit: (game, name, score) => call('POST', 'api/scores', { game, name, score }),
+  submit: (match, name, score) => call('POST', 'api/scores', { match, name, score }),
 };
