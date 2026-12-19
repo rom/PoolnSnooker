@@ -4,15 +4,25 @@ GOFLAGS ?= -trimpath
 LDFLAGS := -s -w -X main.version=$(VERSION)
 BIN := bin/poolnsnooker
 
-.PHONY: all build test vet fmt run dev clean install selinux release
+.PHONY: all build test test-go test-js selfplay vet fmt run dev clean install selinux release
 
 all: vet test build
 
 build:
 	CGO_ENABLED=0 go build $(GOFLAGS) -ldflags '$(LDFLAGS)' -o $(BIN) ./cmd/poolnsnooker
 
-test:
+test: test-go test-js
+
+test-go:
 	go test ./...
+
+# client tests (physics, rules, catalogue); needs Node.js 18 or later
+test-js:
+	@if command -v node >/dev/null; then node --test web/test/*.test.mjs; else echo "node not found: skipping the client tests"; fi
+
+# the computer playing itself: make selfplay RULES=snooker A=hard B=normal N=3
+selfplay:
+	node web/test/selfplay.mjs $(or $(RULES),8ball) $(or $(A),normal) $(or $(B),normal) $(or $(N),3)
 
 vet:
 	go vet ./...
