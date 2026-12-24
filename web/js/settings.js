@@ -1,35 +1,37 @@
 // Player settings, stored in localStorage: key bindings, look of the
 // table and the room, sound and gameplay options.
 
+import { N_, t } from './i18n.js';
+
 const KEY = 'poolnsnooker.settings.v1';
 
 /** Bindable actions and their default keys (KeyboardEvent.code). */
 export const ACTIONS = [
-  { id: 'left', label: 'Aim left (menus: left)', group: 'Aiming', keys: ['ArrowLeft', 'KeyA'] },
-  { id: 'right', label: 'Aim right (menus: right)', group: 'Aiming', keys: ['ArrowRight', 'KeyD'] },
-  { id: 'fineLeft', label: 'Fine aim left', group: 'Aiming', keys: ['KeyQ', 'Comma'] },
-  { id: 'fineRight', label: 'Fine aim right', group: 'Aiming', keys: ['KeyE', 'Period'] },
-  { id: 'up', label: 'More power (menus: up)', group: 'Aiming', keys: ['ArrowUp', 'KeyW'] },
-  { id: 'down', label: 'Less power (menus: down)', group: 'Aiming', keys: ['ArrowDown', 'KeyS'] },
-  { id: 'confirm', label: 'Shoot / place ball / confirm', group: 'Aiming', keys: ['Space', 'Enter'] },
-  { id: 'spinUp', label: 'Top spin (follow)', group: 'Spin', keys: ['KeyI'] },
-  { id: 'spinDown', label: 'Back spin (draw)', group: 'Spin', keys: ['KeyK'] },
-  { id: 'spinLeft', label: 'Left side', group: 'Spin', keys: ['KeyJ'] },
-  { id: 'spinRight', label: 'Right side', group: 'Spin', keys: ['KeyL'] },
-  { id: 'spinReset', label: 'Centre ball', group: 'Spin', keys: ['KeyO'] },
-  { id: 'menu', label: 'Pause menu / back', group: 'Other', keys: ['Escape', 'KeyP'] },
-  { id: 'guide', label: 'Aiming guide on/off', group: 'Other', keys: ['KeyG'] },
-  { id: 'help', label: 'Rules and help', group: 'Other', keys: ['KeyH', 'F1'] },
-  { id: 'music', label: 'Music on/off', group: 'Other', keys: ['KeyM'] },
-  { id: 'fullscreen', label: 'Full screen', group: 'Other', keys: ['KeyF'] },
-  { id: 'speed', label: 'Fast forward (hold)', group: 'Other', keys: ['ShiftLeft', 'ShiftRight'] },
+  { id: 'left', label: N_('Aim left (menus: left)'), group: N_('Aiming'), keys: ['ArrowLeft', 'KeyA'] },
+  { id: 'right', label: N_('Aim right (menus: right)'), group: N_('Aiming'), keys: ['ArrowRight', 'KeyD'] },
+  { id: 'fineLeft', label: N_('Fine aim left'), group: N_('Aiming'), keys: ['KeyQ', 'Comma'] },
+  { id: 'fineRight', label: N_('Fine aim right'), group: N_('Aiming'), keys: ['KeyE', 'Period'] },
+  { id: 'up', label: N_('More power (menus: up)'), group: N_('Aiming'), keys: ['ArrowUp', 'KeyW'] },
+  { id: 'down', label: N_('Less power (menus: down)'), group: N_('Aiming'), keys: ['ArrowDown', 'KeyS'] },
+  { id: 'confirm', label: N_('Shoot / place ball / confirm'), group: N_('Aiming'), keys: ['Space', 'Enter'] },
+  { id: 'spinUp', label: N_('Top spin (follow)'), group: N_('Spin'), keys: ['KeyI'] },
+  { id: 'spinDown', label: N_('Back spin (draw)'), group: N_('Spin'), keys: ['KeyK'] },
+  { id: 'spinLeft', label: N_('Left side'), group: N_('Spin'), keys: ['KeyJ'] },
+  { id: 'spinRight', label: N_('Right side'), group: N_('Spin'), keys: ['KeyL'] },
+  { id: 'spinReset', label: N_('Centre ball'), group: N_('Spin'), keys: ['KeyO'] },
+  { id: 'menu', label: N_('Pause menu / back'), group: N_('Other'), keys: ['Escape', 'KeyP'] },
+  { id: 'guide', label: N_('Aiming guide on/off'), group: N_('Other'), keys: ['KeyG'] },
+  { id: 'help', label: N_('Rules and help'), group: N_('Other'), keys: ['KeyH', 'F1'] },
+  { id: 'music', label: N_('Music on/off'), group: N_('Other'), keys: ['KeyM'] },
+  { id: 'fullscreen', label: N_('Full screen'), group: N_('Other'), keys: ['KeyF'] },
+  { id: 'speed', label: N_('Fast forward (hold)'), group: N_('Other'), keys: ['ShiftLeft', 'ShiftRight'] },
 ];
 
 export const QUALITIES = [
-  { value: 'low', label: 'Low', hint: 'For slow devices' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-  { value: 'ultra', label: 'Ultra', hint: 'Full resolution on 4K screens' },
+  { value: 'low', label: N_('Low'), hint: N_('For slow devices') },
+  { value: 'medium', label: N_('Medium') },
+  { value: 'high', label: N_('High') },
+  { value: 'ultra', label: N_('Ultra'), hint: N_('Full resolution on 4K screens') },
 ];
 
 export function defaults() {
@@ -37,6 +39,7 @@ export function defaults() {
   for (const a of ACTIONS) keys[a.id] = [...a.keys];
   return {
     name: '',
+    lang: '', // en | sv | '' = as the browser
     avatar: 'player',
     keys,
     theme: 'classic',
@@ -80,6 +83,11 @@ function load() {
 
 export function get() { return state; }
 
+/** Has the player saved this field? */
+export function has(field) {
+  try { return field in JSON.parse(localStorage.getItem(KEY)); } catch { return false; }
+}
+
 export function set(patch) {
   state = { ...state, ...patch };
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* quota or private mode */ }
@@ -105,9 +113,9 @@ export function keyMap() {
 /** Human readable name of a key code. */
 export function keyName(code) {
   if (!code) return '—';
-  const named = { Space: 'Space', Enter: 'Enter', Escape: 'Esc', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
-    ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift', ControlLeft: 'L-Ctrl', ControlRight: 'R-Ctrl', AltLeft: 'L-Alt', AltRight: 'R-Alt',
-    Backspace: 'Backspace', Tab: 'Tab', Equal: '=', Minus: '-', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'",
+  const named = { Space: t('Space'), Enter: 'Enter', Escape: 'Esc', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+    ShiftLeft: t('L-Shift'), ShiftRight: t('R-Shift'), ControlLeft: t('L-Ctrl'), ControlRight: t('R-Ctrl'), AltLeft: t('L-Alt'), AltRight: t('R-Alt'),
+    Backspace: t('Backspace'), Tab: 'Tab', Equal: '=', Minus: '-', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'",
     Comma: ',', Period: '.', Slash: '/', Backslash: '\\', Backquote: '`' };
   if (named[code]) return named[code];
   let m = /^Key([A-Z])$/.exec(code); if (m) return m[1];

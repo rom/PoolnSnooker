@@ -1,5 +1,7 @@
 // JSON API client for the PoolnSnooker server.
 
+import { t, N_ } from './i18n.js';
+
 async function call(method, path, body) {
   const opts = { method, headers: {}, credentials: 'same-origin', cache: 'no-store' };
   if (body !== undefined) {
@@ -10,16 +12,24 @@ async function call(method, path, body) {
   try {
     res = await fetch(path, opts);
   } catch {
-    throw new Error('The club cannot be reached. Check your connection.');
+    throw new Error(N_('The club cannot be reached. Check your connection.'));
   }
   let data = null;
   try { data = await res.json(); } catch { /* empty */ }
   if (!res.ok) {
-    const err = new Error((data && data.error) || `Request failed (${res.status})`);
+    const err = new Error((data && data.error) || N_('Request failed ({n})').replace('{n}', res.status));
     err.status = res.status;
     throw err;
   }
   return data;
+}
+
+/** An error for the player. The server's details after a colon stay English. */
+export function errorText(e) {
+  const text = e.message.replace(/: .*/s, '');
+  const n = text.match(/\d+/)?.[0];
+  const s = t(text.replace(/\d+/, '{n}'), { n });
+  return s === text ? e.message : s;
 }
 
 export const api = {
