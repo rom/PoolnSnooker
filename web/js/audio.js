@@ -17,6 +17,8 @@
  * All public methods fail silently when WebAudio is unavailable.
  */
 
+import { N_ } from './i18n.js';
+
 const TAU = Math.PI * 2;
 const BASIC = new Set(['sine', 'square', 'sawtooth', 'triangle']);
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -661,7 +663,7 @@ function arpNote(c, lo, hi, idx, down) {
 
 const SONGS = {
   menu: {
-    id: 'menu', name: 'Lobby Bossa', style: 'Bossa nova', bpm: 120, bpb: 4, swing: 0.52, key: 5, mode: 'major', keyName: 'F major',
+    id: 'menu', name: 'Lobby Bossa', style: N_('Bossa nova'), bpm: 120, bpb: 4, swing: 0.52, key: 5, mode: 'major', keyName: 'F major',
     rhythm: 'bossa', leadRange: [69, 88], humanize: 0.008, gain: 1.0, verb: 0.9,
     sections: {
       A: ['Fmaj7', 'Fmaj7', 'Gm7', 'C7', 'Am7', 'D7b9', 'Gm7', 'C7'],
@@ -691,7 +693,7 @@ const SONGS = {
   },
 
   vegas: {
-    id: 'vegas', name: 'Neon Lounge Swing', style: 'Lounge swing', bpm: 132, bpb: 4, swing: 0.64, key: 10, mode: 'major', keyName: 'B♭ major',
+    id: 'vegas', name: 'Neon Lounge Swing', style: N_('Lounge swing'), bpm: 132, bpb: 4, swing: 0.64, key: 10, mode: 'major', keyName: 'B♭ major',
     rhythm: 'swing', leadRange: [65, 84], humanize: 0.009, gain: 1.0, verb: 0.8,
     sections: {
       A: [['Bb6', 'G7'], ['Cm7', 'F7'], ['Dm7', 'G7'], ['Cm7', 'F7'], ['Fm7', 'Bb7'], ['Ebmaj7', 'Ebm6'], ['Dm7', 'G7'], ['Cm7', 'F7']],
@@ -719,7 +721,7 @@ const SONGS = {
   },
 
   kitchen: {
-    id: 'kitchen', name: 'Gypsy Kitchen', style: 'Gypsy jazz / musette', bpm: 144, bpb: 4, swing: 0.6, key: 9, mode: 'harmonic', keyName: 'A minor',
+    id: 'kitchen', name: 'Gypsy Kitchen', style: N_('Gypsy jazz / musette'), bpm: 144, bpb: 4, swing: 0.6, key: 9, mode: 'harmonic', keyName: 'A minor',
     rhythm: 'swing', leadRange: [62, 81], humanize: 0.008, gain: 1.0, verb: 0.55,
     sections: {
       A: ['Am6', 'Am6', 'Dm6', 'Dm6', 'E7', 'E7', 'Am6', ['Bm7b5', 'E7']],
@@ -744,7 +746,7 @@ const SONGS = {
   },
 
   cellar: {
-    id: 'cellar', name: 'Cellar Blues', style: 'Slow minor blues', bpm: 64, bpb: 4, swing: 0.67, key: 0, mode: 'blues', keyName: 'C minor',
+    id: 'cellar', name: 'Cellar Blues', style: N_('Slow minor blues'), bpm: 64, bpb: 4, swing: 0.67, key: 0, mode: 'blues', keyName: 'C minor',
     rhythm: 'blues', leadRange: [58, 77], humanize: 0.012, gain: 1.0, verb: 1.25,
     sections: {
       A: ['Cm7', 'Fm7', 'Cm7', 'Cm7', 'Fm7', 'Fm7', 'Cm7', 'Cm7', 'Ab7', 'G7#9', 'Cm7', ['Ab7', 'G7#9']],
@@ -767,7 +769,7 @@ const SONGS = {
   },
 
   saloon: {
-    id: 'saloon', name: 'Honky-Tonk Saloon', style: 'Ragtime / honky-tonk piano', bpm: 100, bpb: 4, swing: 0.56, key: 7, mode: 'major', keyName: 'G major',
+    id: 'saloon', name: 'Honky-Tonk Saloon', style: N_('Ragtime / honky-tonk piano'), bpm: 100, bpb: 4, swing: 0.56, key: 7, mode: 'major', keyName: 'G major',
     rhythm: 'rag', leadRange: [67, 86], humanize: 0.01, gain: 1.0, verb: 0.5,
     sections: {
       A: ['G', 'G', 'A7', 'A7', 'D7', 'D7', 'G', 'D7'],
@@ -796,7 +798,7 @@ const SONGS = {
   },
 
   riverboat: {
-    id: 'riverboat', name: 'Riverboat Stomp', style: 'Dixieland', bpm: 176, bpb: 4, swing: 0.6, key: 0, mode: 'major', keyName: 'C major',
+    id: 'riverboat', name: 'Riverboat Stomp', style: N_('Dixieland'), bpm: 176, bpb: 4, swing: 0.6, key: 0, mode: 'major', keyName: 'C major',
     rhythm: 'swing', leadRange: [60, 79], humanize: 0.008, gain: 1.25, verb: 0.6,
     sections: {
       A: ['C', 'C', 'G7', 'G7', 'G7', 'G7', 'C', 'C7'],
@@ -821,7 +823,7 @@ const SONGS = {
   },
 
   montecarlo: {
-    id: 'montecarlo', name: 'Valse de Monte-Carlo', style: 'Viennese-style waltz', bpm: 150, bpb: 3, swing: 0.5, key: 2, mode: 'major', keyName: 'D major',
+    id: 'montecarlo', name: 'Valse de Monte-Carlo', style: N_('Viennese-style waltz'), bpm: 150, bpb: 3, swing: 0.5, key: 2, mode: 'major', keyName: 'D major',
     rhythm: 'waltz', leadRange: [67, 88], humanize: 0.01, gain: 1.35, verb: 1.1,
     sections: {
       A: ['D', 'D', 'Em7', 'A7', 'A7', 'Em7', 'A7', 'D', 'D', 'D7', 'G', 'Gm6', 'D/A', 'B7', 'Em7', 'A7'],
@@ -849,7 +851,7 @@ const SONGS = {
   },
 
   speakeasy: {
-    id: 'speakeasy', name: 'Speakeasy Charleston', style: 'Hot jazz / Charleston', bpm: 168, bpb: 4, swing: 0.62, key: 3, mode: 'major', keyName: 'E♭ major',
+    id: 'speakeasy', name: 'Speakeasy Charleston', style: N_('Hot jazz / Charleston'), bpm: 168, bpb: 4, swing: 0.62, key: 3, mode: 'major', keyName: 'E♭ major',
     rhythm: 'swing', leadRange: [62, 80], humanize: 0.008, gain: 1.0, verb: 0.65,
     sections: {
       A: ['Eb6', 'C7', 'F7', 'Bb7', 'Eb6', 'C7', 'F7', 'Bb7'],
@@ -873,7 +875,7 @@ const SONGS = {
   },
 
   penthouse: {
-    id: 'penthouse', name: 'Skyline Deep House', style: 'Chill deep house', bpm: 118, bpb: 4, swing: 0.5, key: 5, mode: 'minor', keyName: 'F minor',
+    id: 'penthouse', name: 'Skyline Deep House', style: N_('Chill deep house'), bpm: 118, bpb: 4, swing: 0.5, key: 5, mode: 'minor', keyName: 'F minor',
     rhythm: 'house', leadRange: [72, 88], humanize: 0.002, gain: 1.0, verb: 0.8,
     sections: {
       A: ['Fm9', 'Dbmaj9', 'Bbm9', 'C7sus', 'Fm9', 'Dbmaj9', 'Bbm9', 'Cm7'],

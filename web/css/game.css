@@ -236,5 +236,19 @@ table.top { width: 100%; border-collapse: collapse; font-variant-numeric: tabula
   .logo h1 { font-size: 2.6rem; } .tagline { display: none; } .title-screen { gap: .7rem; }
   .menu .btn-xl { min-height: 2.6rem; font-size: 1rem; }
 }
+
+/* Room for the language flags (css/flags.css) in the top right corner. What is
+   too wide to stay beside them starts below them. */
+#app.wide { padding-top: clamp(1rem, (64rem + 176px - 100vw) * 1000, 52px); }
+#app.results-host { padding-top: clamp(1rem, (42rem + 176px - 100vw) * 1000, 52px); }
+.modal-wide { --flags: clamp(0px, (56rem + 176px - 100vw) * 1000, 40px); margin-top: var(--flags); max-height: calc(100vh - 2rem - var(--flags)); }
+.hud.paused .hud-top { margin-top: clamp(0px, (76rem + 176px - 100vw) * 1000, 44px); }
+@media (max-width: 760px) { #toast-root { top: 52px; } }
+@media (max-aspect-ratio: 1/1.05) { .hud.paused .hud-pause { margin-top: 44px; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  #app.wide, #app.results-host { padding: .5rem 92px; }
+  .modal-wide { margin-top: 0; width: min(56rem, 100vw - 184px); max-height: calc(100vh - 2rem); }
+}
+
 html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 html.framed .title-foot { display: none; }

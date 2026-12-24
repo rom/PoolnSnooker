@@ -9,31 +9,45 @@
 // player can copy it and ask "what would happen if…".
 
 import { canPlace } from './physics.js';
+import { t, N_ } from './i18n.js';
 
 export const CUE = 0;
 
 export const RULESETS = [
-  { id: '8ball', name: '8-Ball', table: 'pool', kind: 'pool', short: 'Solids and stripes, then the black 8',
-    help: ['Break, then pot a ball to claim solids (1–7) or stripes (9–15).', 'Hit one of your own balls first, and pot one or send a ball to a cushion, or it is a foul.', 'After a foul your opponent has the cue ball in hand anywhere.', 'Clear your group, then pot the 8 to win. Pot the 8 early, or scratch on it, and you lose the frame.'] },
-  { id: '9ball', name: '9-Ball', table: 'pool', kind: 'pool', short: 'Lowest ball first, sink the 9 to win',
-    help: ['Always hit the lowest numbered ball first.', 'Any ball you pot after a legal hit keeps you at the table, combinations included.', 'Pot the 9 with a legal shot – even on the break – to win.', 'Fouls give your opponent ball in hand. Three fouls in a row lose the frame.'] },
-  { id: '10ball', name: '10-Ball', table: 'pool', kind: 'pool', short: 'Rotation with ten balls, the 10 wins',
-    help: ['Like 9-Ball with ten balls: hit the lowest ball first.', 'The 10 potted on the break is re-spotted.', 'Pot the 10 with a legal shot to win the frame.', 'Fouls give ball in hand; three in a row lose.'] },
-  { id: 'uk8ball', name: 'UK 8-Ball', table: 'pool', kind: 'pool', short: 'Reds and yellows, two shots after a foul',
-    help: ['Pub rules: seven reds, seven yellows and the black.', 'The first ball potted after the break decides your colour.', 'A foul gives your opponent two visits. Potting your opponent\'s ball is a foul too.', 'Pot the black after clearing your colour. Black too early is a lost frame.'] },
-  { id: 'snooker', name: 'Snooker', table: 'snooker', kind: 'snooker', short: '15 reds and six colours on a 12 ft table',
-    help: ['Pot a red (1 point), then a colour of your choice: yellow 2, green 3, brown 4, blue 5, pink 6, black 7.', 'Colours come back to their spots while reds remain.', 'With the reds gone, pot the colours in order: yellow to black.', 'Fouls give your opponent at least 4 points. Cue ball in the pocket: ball in hand in the D.'] },
-  { id: 'snooker6', name: 'Six-Red Snooker', table: 'snooker', kind: 'snooker', short: 'The quick snooker: six reds',
-    help: ['Snooker with six reds instead of fifteen: same scoring, half the time.', 'Highest possible break: 75.'] },
+  { id: '8ball', name: N_('8-Ball'), table: 'pool', kind: 'pool', short: N_('Solids and stripes, then the black 8'),
+    help: [N_('Break, then pot a ball to claim solids (1–7) or stripes (9–15).'), N_('Hit one of your own balls first, and pot one or send a ball to a cushion, or it is a foul.'), N_('After a foul your opponent has the cue ball in hand anywhere.'), N_('Clear your group, then pot the 8 to win. Pot the 8 early, or scratch on it, and you lose the frame.')] },
+  { id: '9ball', name: N_('9-Ball'), table: 'pool', kind: 'pool', short: N_('Lowest ball first, sink the 9 to win'),
+    help: [N_('Always hit the lowest numbered ball first.'), N_('Any ball you pot after a legal hit keeps you at the table, combinations included.'), N_('Pot the 9 with a legal shot – even on the break – to win.'), N_('Fouls give your opponent ball in hand. Three fouls in a row lose the frame.')] },
+  { id: '10ball', name: N_('10-Ball'), table: 'pool', kind: 'pool', short: N_('Rotation with ten balls, the 10 wins'),
+    help: [N_('Like 9-Ball with ten balls: hit the lowest ball first.'), N_('The 10 potted on the break is re-spotted.'), N_('Pot the 10 with a legal shot to win the frame.'), N_('Fouls give ball in hand; three in a row lose.')] },
+  { id: 'uk8ball', name: N_('UK 8-Ball'), table: 'pool', kind: 'pool', short: N_('Reds and yellows, two shots after a foul'),
+    help: [N_('Pub rules: seven reds, seven yellows and the black.'), N_('The first ball potted after the break decides your colour.'), N_('A foul gives your opponent two visits. Potting your opponent\'s ball is a foul too.'), N_('Pot the black after clearing your colour. Black too early is a lost frame.')] },
+  { id: 'snooker', name: N_('Snooker'), table: 'snooker', kind: 'snooker', short: N_('15 reds and six colours on a 12 ft table'),
+    help: [N_('Pot a red (1 point), then a colour of your choice: yellow 2, green 3, brown 4, blue 5, pink 6, black 7.'), N_('Colours come back to their spots while reds remain.'), N_('With the reds gone, pot the colours in order: yellow to black.'), N_('Fouls give your opponent at least 4 points. Cue ball in the pocket: ball in hand in the D.')] },
+  { id: 'snooker6', name: N_('Six-Red Snooker'), table: 'snooker', kind: 'snooker', short: N_('The quick snooker: six reds'),
+    help: [N_('Snooker with six reds instead of fifteen: same scoring, half the time.'), N_('Highest possible break: 75.')] },
 ];
+
+/**
+ * What a judged shot says: { text, ...params }, plain data so the state can
+ * be copied. ruleText() is for the player, ruleEnglish() for the server.
+ */
+const msg = (text, params) => ({ text, ...params });
+export function ruleText(m) {
+  if (!m) return '';
+  const params = {};
+  for (const [k, v] of Object.entries(m)) if (k !== 'text') params[k] = typeof v === 'string' ? t(v) : v;
+  return t(m.text, params);
+}
+export const ruleEnglish = (m) => (m ? m.text.replace(/\{(\w+)\}/g, (_, k) => m[k]) : '');
 
 export function ruleset(id) { return RULESETS.find((r) => r.id === id) || RULESETS[0]; }
 
 /* ------------------------------------------------------------------ balls */
 
 export const SNOOKER_COLOURS = [
-  { value: 2, name: 'yellow' }, { value: 3, name: 'green' }, { value: 4, name: 'brown' },
-  { value: 5, name: 'blue' }, { value: 6, name: 'pink' }, { value: 7, name: 'black' },
+  { value: 2, name: N_('yellow'), the: N_('the yellow') }, { value: 3, name: N_('green'), the: N_('the green') }, { value: 4, name: N_('brown'), the: N_('the brown') },
+  { value: 5, name: N_('blue'), the: N_('the blue') }, { value: 6, name: N_('pink'), the: N_('the pink') }, { value: 7, name: N_('black'), the: N_('the black') },
 ];
 
 /** Positions of the snooker spots on a table. */
@@ -175,7 +189,8 @@ class EightBall extends BaseRules {
         this.info[i] = { kind: i === 8 ? 'eight' : i < 8 ? 'solid' : 'stripe', num: i, group: i === 8 ? 'eight' : i < 8 ? 'solid' : 'stripe', label: String(i) };
       }
     }
-    this.groupNames = uk ? { red: 'Reds', yellow: 'Yellows' } : { solid: 'Solids', stripe: 'Stripes' };
+    this.groupNames = uk ? { red: N_('Reds'), yellow: N_('Yellows') } : { solid: N_('Solids'), stripe: N_('Stripes') };
+    this.eightName = uk ? N_('Black') : N_('8-ball');
   }
 
   rack(T, rng) {
@@ -213,8 +228,8 @@ class EightBall extends BaseRules {
 
   status(st, p) {
     const g = st.groups[p];
-    if (!g) return st.isBreak ? 'Break' : 'Open table';
-    return this.groupNames[g];
+    if (!g) return st.isBreak ? null : msg(N_('Open table'));
+    return msg(this.groupNames[g]);
   }
 
   evaluate(st, log, balls, T) {
@@ -226,17 +241,17 @@ class EightBall extends BaseRules {
     const foul = (r) => { if (!out.foul) { out.foul = true; out.reason = r; } };
     const eight = pots.includes(8);
 
-    if (cuePotted) foul(st.isBreak ? 'Scratch on the break' : 'Scratch: cue ball potted');
-    if (first === null) foul('No ball hit');
+    if (cuePotted) foul(msg(st.isBreak ? N_('Scratch on the break') : N_('Scratch: cue ball potted')));
+    if (first === null) foul(msg(N_('No ball hit')));
     else if (!st.isBreak) {
-      if (!myGroup) { if (first === 8) foul(`Hit the ${this.uk ? 'black' : '8'} first`); }
-      else if (leftBefore > 0) { if (this.groupOf(first) !== myGroup) foul(`Hit the wrong ball first`); }
-      else if (first !== 8) foul(`Must hit the ${this.uk ? 'black' : '8'} first`);
+      if (!myGroup) { if (first === 8) foul(msg(this.uk ? N_('Hit the black first') : N_('Hit the 8 first'))); }
+      else if (leftBefore > 0) { if (this.groupOf(first) !== myGroup) foul(msg(N_('Hit the wrong ball first'))); }
+      else if (first !== 8) foul(msg(this.uk ? N_('Must hit the black first') : N_('Must hit the 8 first')));
     }
-    if (!out.foul && !st.isBreak && pots.length === 0 && !log.cushionAfterContact) foul('No cushion after contact');
+    if (!out.foul && !st.isBreak && pots.length === 0 && !log.cushionAfterContact) foul(msg(N_('No cushion after contact')));
     if (this.uk && myGroup && !out.foul) {
       const theirs = pots.find((id) => this.groupOf(id) !== myGroup && id !== 8);
-      if (theirs !== undefined && leftBefore > 0) foul("Potted the opponent's ball");
+      if (theirs !== undefined && leftBefore > 0) foul(msg(N_('Potted the opponent\'s ball')));
     }
 
     if (eight) {
@@ -244,15 +259,15 @@ class EightBall extends BaseRules {
         const b = balls.find((x) => x.id === 8);
         this.respotAt(T, balls, b, T.L * 0.75, T.W / 2);
         out.respot.push(8);
-        out.messages.push(`${this.uk ? 'Black' : '8-ball'} on the break: re-spotted`);
+        out.messages.push(msg(N_('{ball} on the break: re-spotted'), { ball: this.eightName }));
       } else {
         st.over = true;
         if (out.foul || !myGroup || leftBefore > 0) {
           st.winner = o;
-          st.reason = out.foul ? `${this.uk ? 'Black' : '8-ball'} potted with a foul` : `${this.uk ? 'Black' : '8-ball'} potted too early`;
+          st.reason = msg(out.foul ? N_('{ball} potted with a foul') : N_('{ball} potted too early'), { ball: this.eightName });
         } else {
           st.winner = p;
-          st.reason = `${this.uk ? 'Black' : '8-ball'} potted`;
+          st.reason = msg(N_('{ball} potted'), { ball: this.eightName });
         }
       }
     }
@@ -264,7 +279,7 @@ class EightBall extends BaseRules {
         const g = this.groupOf(fp);
         st.groups[p] = g;
         st.groups[o] = Object.keys(this.groupNames).find((x) => x !== g);
-        out.messages.push(`${this.groupNames[g]}`);
+        out.messages.push(msg(this.groupNames[g]));
         out.assigned = g;
       }
     }
@@ -291,7 +306,7 @@ class EightBall extends BaseRules {
       if (this.uk) {
         st.visits = 2;
         st.ballInHand = cuePotted ? 'kitchen' : null;
-        out.messages.push('Two visits');
+        out.messages.push(msg(N_('Two visits')));
       } else {
         st.ballInHand = cuePotted && st.isBreak ? 'kitchen' : 'anywhere';
       }
@@ -299,7 +314,7 @@ class EightBall extends BaseRules {
       // the second of two visits
       st.visits--;
       out.continue = true;
-      out.messages.push('Second visit');
+      out.messages.push(msg(N_('Second visit')));
     } else if (!out.continue) {
       st.visits = 1;
     }
@@ -339,26 +354,26 @@ class Rotation extends BaseRules {
   /** Any ball may be potted after hitting the lowest first. */
   potTargets(st, balls) { return this.onTable(balls).map((b) => b.id); }
 
-  status(st) { return st.isBreak ? 'Break' : ''; }
+  status() { return null; }
 
   evaluate(st, log, balls, T) {
     const { p, o, pots, cuePotted, first } = this.begin(st, log);
     const lowestBefore = Math.min(this.lowest(balls), ...(pots.length ? pots : [Infinity]));
     const out = { foul: false, reason: '', continue: false, messages: [], respot: [] };
     const foul = (r) => { if (!out.foul) { out.foul = true; out.reason = r; } };
-    if (cuePotted) foul('Scratch: cue ball potted');
-    if (first === null) foul('No ball hit');
-    else if (first !== lowestBefore) foul(`Hit the ${first} before the ${lowestBefore}`);
-    if (!out.foul && !st.isBreak && pots.length === 0 && !log.cushionAfterContact) foul('No cushion after contact');
+    if (cuePotted) foul(msg(N_('Scratch: cue ball potted')));
+    if (first === null) foul(msg(N_('No ball hit')));
+    else if (first !== lowestBefore) foul(msg(N_('Hit the {a} before the {b}'), { a: first, b: lowestBefore }));
+    if (!out.foul && !st.isBreak && pots.length === 0 && !log.cushionAfterContact) foul(msg(N_('No cushion after contact')));
 
     const topDown = pots.includes(this.top);
     if (topDown && (out.foul || (this.top === 10 && st.isBreak))) {
       const b = balls.find((x) => x.id === this.top);
       this.respotAt(T, balls, b, T.L * 0.75, T.W / 2);
       out.respot.push(this.top);
-      out.messages.push(`The ${this.top} is re-spotted`);
+      out.messages.push(msg(N_('The {n} is re-spotted'), { n: this.top }));
     } else if (topDown) {
-      st.over = true; st.winner = p; st.reason = `${this.top}-ball potted`;
+      st.over = true; st.winner = p; st.reason = msg(N_('{n}-ball potted'), { n: this.top });
     }
     const counted = pots.filter((id) => !out.respot.includes(id));
     for (const id of counted) st.potted[p].push(id);
@@ -371,7 +386,7 @@ class Rotation extends BaseRules {
     out.continue = !st.over && !out.foul && pots.length > 0;
     st.ballInHand = out.foul && !st.over ? 'anywhere' : null;
     if (out.foul && st.foulStreak[p] >= 2 && !st.over) {
-      st.over = true; st.winner = o; st.reason = 'Three fouls in a row';
+      st.over = true; st.winner = o; st.reason = msg(N_('Three fouls in a row'));
     }
     return this.finish(st, p, out);
   }
@@ -386,8 +401,8 @@ class Snooker extends BaseRules {
     super(def);
     this.reds = reds;
     this.info[CUE] = { kind: 'cue', label: 'cue', value: 0 };
-    for (const c of SNOOKER_COLOURS) this.info[c.value] = { kind: 'colour', value: c.value, name: c.name, label: c.name };
-    for (let i = 0; i < reds; i++) this.info[RED_BASE + i] = { kind: 'red', value: 1, name: 'red', label: 'red' };
+    for (const c of SNOOKER_COLOURS) this.info[c.value] = { kind: 'colour', value: c.value, name: c.name, the: c.the, label: c.name };
+    for (let i = 0; i < reds; i++) this.info[RED_BASE + i] = { kind: 'red', value: 1, name: N_('red'), the: N_('a red'), label: 'red' };
   }
 
   isRed(id) { return id >= RED_BASE; }
@@ -429,11 +444,11 @@ class Snooker extends BaseRules {
   potTargets(st, balls) { return this.legalTargets(st, balls); }
 
   status(st, p) {
-    if (st.turn !== p) return '';
-    if (st.ballOn === 'red') return 'On: red';
-    if (st.ballOn === 'colour') return 'On: a colour';
+    if (st.turn !== p) return null;
+    if (st.ballOn === 'red') return msg(N_('On: {ball}'), { ball: 'red' });
+    if (st.ballOn === 'colour') return msg(N_('On: {ball}'), { ball: N_('a colour') });
     const c = SNOOKER_COLOURS.find((x) => x.value === st.ballOn);
-    return c ? `On: ${c.name}` : '';
+    return c ? msg(N_('On: {ball}'), { ball: c.name }) : null;
   }
 
   respotColour(T, balls, id) {
@@ -454,28 +469,28 @@ class Snooker extends BaseRules {
     const out = { foul: false, reason: '', continue: false, messages: [], respot: [], points: 0, penalty: 0 };
     let pen = 4;
     const foul = (r, v = 4) => { pen = Math.max(pen, v); if (!out.foul) { out.foul = true; out.reason = r; } };
-    const nm = (id) => (this.isRed(id) ? 'a red' : `the ${this.info[id].name}`);
+    const nm = (id) => this.info[id].the;
     const on = st.ballOn;
     let nominated = null;
 
-    if (cuePotted) foul('In-off: cue ball potted');
-    if (first === null) foul('Missed all balls', typeof on === 'number' ? on : 4);
+    if (cuePotted) foul(msg(N_('In-off: cue ball potted')));
+    if (first === null) foul(msg(N_('Missed all balls')), typeof on === 'number' ? on : 4);
     if (on === 'red') {
-      if (first !== null && !this.isRed(first)) foul(`Hit ${nm(first)} instead of a red`, this.val(first));
-      for (const id of pots) if (!this.isRed(id)) foul(`Potted ${nm(id)}`, this.val(id));
+      if (first !== null && !this.isRed(first)) foul(msg(N_('Hit {a} instead of {b}'), { a: nm(first), b: 'a red' }), this.val(first));
+      for (const id of pots) if (!this.isRed(id)) foul(msg(N_('Potted {a}'), { a: nm(id) }), this.val(id));
       if (!out.foul) out.points = pots.length;
     } else if (on === 'colour') {
-      if (first !== null && this.isRed(first)) foul('Hit a red instead of a colour', 7);
+      if (first !== null && this.isRed(first)) foul(msg(N_('Hit {a} instead of {b}'), { a: nm(first), b: 'a colour' }), 7);
       else nominated = first;
       const cols = pots.filter((id) => !this.isRed(id));
-      for (const id of pots) if (this.isRed(id)) foul('Potted a red', 4);
-      if (cols.length > 1) foul('Potted two colours', Math.max(...cols.map((id) => this.val(id))));
-      if (cols.length === 1 && nominated !== null && cols[0] !== nominated) foul(`Potted ${nm(cols[0])} after hitting ${nm(nominated)}`, Math.max(this.val(cols[0]), this.val(nominated)));
+      for (const id of pots) if (this.isRed(id)) foul(msg(N_('Potted {a}'), { a: nm(id) }), 4);
+      if (cols.length > 1) foul(msg(N_('Potted two colours')), Math.max(...cols.map((id) => this.val(id))));
+      if (cols.length === 1 && nominated !== null && cols[0] !== nominated) foul(msg(N_('Potted {a} after hitting {b}'), { a: nm(cols[0]), b: nm(nominated) }), Math.max(this.val(cols[0]), this.val(nominated)));
       if (nominated !== null) pen = Math.max(pen, out.foul ? this.val(nominated) : 0);
       if (!out.foul && cols.length === 1) out.points = this.val(cols[0]);
     } else {
-      if (first !== null && first !== on) foul(`Hit ${nm(first)} instead of the ${this.info[on].name}`, Math.max(on, this.val(first)));
-      for (const id of pots) if (id !== on) foul(`Potted ${nm(id)}`, Math.max(on, this.val(id)));
+      if (first !== null && first !== on) foul(msg(N_('Hit {a} instead of {b}'), { a: nm(first), b: nm(on) }), Math.max(on, this.val(first)));
+      for (const id of pots) if (id !== on) foul(msg(N_('Potted {a}'), { a: nm(id) }), Math.max(on, this.val(id)));
       if (!out.foul && pots.includes(on)) out.points = on;
     }
     if (out.foul) pen = Math.max(pen, typeof on === 'number' ? on : 4, ...pots.map((id) => this.val(id)));
@@ -492,7 +507,7 @@ class Snooker extends BaseRules {
     if (out.foul) {
       out.penalty = pen;
       st.scores[o] += pen;
-      out.messages.push(`Foul: ${pen} points`);
+      out.messages.push(msg(N_('Foul: {n} points'), { n: pen }));
     } else {
       st.scores[p] += out.points;
       st.pots[p] += pots.length;
@@ -521,12 +536,12 @@ class Snooker extends BaseRules {
         st.potted[p] = st.potted[p].filter((x) => x !== 7);
         st.ballOn = 7;
         out.respot.push(7);
-        out.messages.push('Scores level: re-spotted black');
+        out.messages.push(msg(N_('Scores level: re-spotted black')));
         out.continue = false;
       } else {
         st.over = true;
         st.winner = st.scores[0] > st.scores[1] ? 0 : 1;
-        st.reason = 'Table cleared';
+        st.reason = msg(N_('Table cleared'));
       }
     }
     st.ballInHand = !st.over && (cuePotted || tie) ? 'D' : null;

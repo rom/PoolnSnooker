@@ -1,6 +1,6 @@
 // Self-play: node web/test/selfplay.mjs [rules] [levelA] [levelB] [frames]
 import { TABLES, buildTable, makeBall, Sim } from '../js/physics.js';
-import { createRules, newFrameState, CUE } from '../js/rules.js';
+import { createRules, newFrameState, CUE, ruleEnglish } from '../js/rules.js';
 import { AIPlayer } from '../js/ai.js';
 
 function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -27,10 +27,10 @@ export async function playFrame(rulesId, levels, seed = 1, verbose = false) {
     const out = rules.evaluate(st, log, balls, T);
     if (out.foul) fouls[p]++;
     pots[p] += log.potted.filter((x) => x.id !== CUE).length;
-    if (verbose) console.log(shots, 'P' + p, plan.kind, plan.note || '', 'pots', log.potted.map((x) => x.id).join(','), out.foul ? 'FOUL ' + out.reason : '', out.continue ? 'cont' : '', JSON.stringify(st.scores), st.ballOn ?? '', st.groups.join('/'));
+    if (verbose) console.log(shots, 'P' + p, plan.kind, plan.note || '', 'pots', log.potted.map((x) => x.id).join(','), out.foul ? 'FOUL ' + ruleEnglish(out.reason) : '', out.continue ? 'cont' : '', JSON.stringify(st.scores), st.ballOn ?? '', st.groups.join('/'));
     shots++;
   }
-  return { over: st.over, winner: st.winner, reason: st.reason, shots, msPerPlan: planMs / shots, scores: st.scores, pots, fouls, best: st.bestBreak };
+  return { over: st.over, winner: st.winner, reason: ruleEnglish(st.reason), shots, msPerPlan: planMs / shots, scores: st.scores, pots, fouls, best: st.bestBreak };
 }
 
 if (process.argv[1].endsWith('selfplay.mjs')) {

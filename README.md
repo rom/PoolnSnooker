@@ -36,6 +36,8 @@ its own or as a game in [arcadelauncher](https://github.com/rom/arcadelauncher).
 - **Make it yours.** Eight colour themes; cloth colour, rail wood, ball set,
   cue ball, cue and room can each be changed; graphics quality; how much
   aiming guide to show; key bindings; music and sound volumes.
+- **English and Swedish.** Follows the browser, or pick a flag in the top right
+  corner.
 - **High quality graphics.** Per-pixel shaded balls that roll with their real
   spin, varnished rails, lamp light on the cloth, animated rooms (neon, slot
   machines, candles, water), chalk dust, pocket drops and score popups.

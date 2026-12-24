@@ -10,13 +10,15 @@
 // submitted to the top list.
 
 import { TABLES, buildTable, makeBall, Sim, canPlace } from './physics.js';
-import { createRules, newFrameState, CUE } from './rules.js';
+import { createRules, newFrameState, CUE, ruleText, ruleEnglish } from './rules.js';
 import { AIPlayer } from './ai.js';
-import { api } from './api.js';
+import { api, errorText } from './api.js';
 import * as settings from './settings.js';
 import { isHeld, pad, setHandler } from './input.js';
 import { h, toast } from './ui.js';
-import { GUIDES, OPPONENTS, venue as venueInfo, WOODS, CLOTHS, BALLSETS, CUES, UK_COLOURS, SNOOKER_BALLS } from './data.js';
+import { t, N_ } from './i18n.js';
+import { showFlags } from './flags.js';
+import { GUIDES, OPPONENTS, DIFFICULTIES, venue as venueInfo, WOODS, CLOTHS, BALLSETS, CUES, UK_COLOURS, SNOOKER_BALLS } from './data.js';
 import { figureFrom } from './render/people.js';
 import { resolveSpec, avatarURL } from './avatars.js';
 import { ballLook } from './render/balls.js';
@@ -60,7 +62,7 @@ export class Game {
     this.T = buildTable(TABLES[this.rules.def.table]);
     this.spec = this.T.spec;
     this.opp = OPPONENTS[su.opponent] || OPPONENTS.reg;
-    this.names = [su.name || 'You', this.opp.name];
+    this.names = [su.name || t('You'), this.opp.name];
     if (this.attract) this.names = [OPPONENTS[this.attractOther || 'zara'].name, this.opp.name];
     const seed = (Date.now() & 0xffff) ^ 0x5eed;
     this.rng = mulberry(seed);
@@ -101,6 +103,7 @@ export class Game {
 
   start() {
     this.running = true;
+    showFlags(this.attract);
     if (!this.attract) setHandler((a, e) => this.onAction(a, e), false);
     this.newFrame();
     const loop = () => {
@@ -128,6 +131,7 @@ export class Game {
 
   pause(on) {
     this.paused = on;
+    showFlags(on);
     if (this.hudEl) this.hudEl.classList.toggle('paused', on);
   }
 
@@ -146,7 +150,7 @@ export class Game {
     this.frameStart = performance.now();
     this.renderer.setScene({ ...this.renderer.scene });
     if (this.audio) this.audio.sfx('rack');
-    this.banner(`Frame ${this.frameNo}`, 'big', `${this.names[this.breaker]} to break`);
+    this.banner(t('Frame {n}', { n: this.frameNo }), 'big', t('{name} to break', { name: this.names[this.breaker] }));
     this.later(this.attract ? 300 : 1100, () => this.beginTurn());
     this.updateHud();
   }
@@ -296,14 +300,14 @@ export class Game {
     const snooker = this.rules.kind === 'snooker';
     if (out.foul) {
       this.audio && this.audio.sfx('foul');
-      this.banner('Foul', 'foul', out.reason || '');
+      this.banner(t('Foul'), 'foul', ruleText(out.reason));
       if (snooker && out.penalty) {
         const cb = this.cue();
-        this.renderer.popup(cb.on ? cb.x : this.T.L / 2, cb.on ? cb.y : this.T.W / 2, `+${out.penalty} to ${this.short(1 - p)}`, '#ff9a8a');
+        this.renderer.popup(cb.on ? cb.x : this.T.L / 2, cb.on ? cb.y : this.T.W / 2, t('+{n} to {who}', { n: out.penalty, who: this.short(1 - p) }), '#ff9a8a');
       }
       this.quip(p === 1 ? 'foul' : null);
     } else {
-      for (const m of out.messages) this.banner(m, 'info');
+      for (const m of out.messages) this.banner(ruleText(m), 'info');
       if (pots.length) {
         for (const q of pots) {
           const pk = this.T.pockets.find((k) => k.id === q.pocket);
@@ -320,7 +324,7 @@ export class Game {
       const step = snooker ? 50 : 5;
       if (Math.floor(st.run / step) > Math.floor(runBefore / step)) {
         this.audio && this.audio.sfx('applause', { amount: Math.min(1, st.run / (snooker ? 100 : 8)) });
-        this.banner(snooker ? `${st.run} break!` : `${st.run} in a row!`, 'gold');
+        this.banner(snooker ? t('{n} break!', { n: st.run }) : t('{n} in a row!', { n: st.run }), 'gold');
       }
     }
     if (snooker && st.scores[p] > before[p] && !out.foul) this.flashScore(p);
@@ -330,7 +334,7 @@ export class Game {
     this.later(this.attract ? 250 : 500, () => this.beginTurn());
   }
 
-  short(p) { return p === 0 && !this.attract ? 'you' : this.names[p].split(' ')[0]; }
+  short(p) { return p === 0 && !this.attract ? t('you') : this.names[p].split(' ')[0]; }
 
   /* ================================================================ frame end */
 
@@ -342,7 +346,7 @@ export class Game {
     this.frames[w]++;
     const human = !this.attract;
     if (this.audio) this.audio.sfx(human ? (w === 0 ? 'win' : 'lose') : 'applause', { amount: 0.6 });
-    this.banner(w === 0 && human ? 'You win the frame!' : `${this.names[w]} wins the frame`, w === 0 && human ? 'win' : 'big', st.reason || '');
+    this.banner(w === 0 && human ? t('You win the frame!') : t('{name} wins the frame', { name: this.names[w] }), w === 0 && human ? 'win' : 'big', ruleText(st.reason));
     this.quip(w === 1 ? 'win' : 'lose', 0.9);
     this.updateHud();
     const over = this.frames[w] >= this.setup.raceTo;
@@ -351,7 +355,7 @@ export class Game {
       const report = {
         winner: w, playerScore: st.scores[0], cpuScore: st.scores[1], pots: st.pots[0], bestBreak: st.bestBreak[0],
         fouls: st.fouls[0], shots: st.shots[0], durationMs: Math.round(performance.now() - this.frameStart),
-        conceded: !!this.conceded, reason: (st.reason || '').slice(0, 60),
+        conceded: !!this.conceded, reason: ruleEnglish(st.reason).slice(0, 60),
       };
       try {
         res = await api.frame(this.matchId, report);
@@ -362,10 +366,10 @@ export class Game {
           this.renderer.popup(this.T.L / 2, this.T.W / 2, `+${res.xp} XP`, '#9fe0ff', true);
           this.audio && this.audio.sfx('xp');
         });
-        if (res.levelUp) this.later(1500, () => { this.banner(`Level ${res.player.level}!`, 'gold', res.player.title); this.audio && this.audio.sfx('levelup'); });
+        if (res.levelUp) this.later(1500, () => { this.banner(t('Level {n}!', { n: res.player.level }), 'gold', t(res.player.title)); this.audio && this.audio.sfx('levelup'); });
         this.updateHud();
       } catch (e) {
-        toast(e.message, 'error', 4000);
+        toast(errorText(e), 'error', 4000);
       }
     }
     this.conceded = false;
@@ -381,7 +385,7 @@ export class Game {
     if (this.attract) { this.frames = [0, 0]; this.frameNo = 0; this.breaker = 1 - this.breaker; this.newFrame(); return; }
     let sub = null;
     if (this.matchId && res && res.matchOver) {
-      try { sub = await api.submit(this.matchId, this.setup.name, res.matchScore); } catch (e) { toast(e.message, 'error', 4000); }
+      try { sub = await api.submit(this.matchId, this.setup.name, res.matchScore); } catch (e) { toast(errorText(e), 'error', 4000); }
     }
     this.state = 'matchOver';
     this.onEnd && this.onEnd({ won, frames: [...this.frames], res, sub, xp: this.xpTotal, setup: this.setup, opponent: this.opp });
@@ -393,7 +397,7 @@ export class Game {
     for (const b of this.balls) { b.vx = b.vy = b.wx = b.wy = b.wz = 0; b.moving = false; }
     this.st.over = true;
     this.st.winner = 1;
-    this.st.reason = 'Frame conceded';
+    this.st.reason = { text: N_('Frame conceded') };
     this.conceded = true;
     this.endFrame();
   }
@@ -575,7 +579,7 @@ export class Game {
     if (this.paused) return false;
     const human = this.st && this.st.turn === 0;
     switch (a) {
-      case 'guide': this.guideOn = !this.guideOn; toast(this.guideOn ? 'Aiming guide on' : 'Aiming guide off'); return true;
+      case 'guide': this.guideOn = !this.guideOn; toast(this.guideOn ? t('Aiming guide on') : t('Aiming guide off')); return true;
       case 'help': this.onHelp && this.onHelp(); return true;
       case 'music': this.onMusic && this.onMusic(); return true;
       case 'fullscreen': this.onFullscreen && this.onFullscreen(); return true;
@@ -697,19 +701,19 @@ export class Game {
       h('img', { class: 'pp-av', src: this.avatars[i], alt: '' }),
       h('div', { class: 'pp-info' },
         h('div', { class: 'pp-name' }, this.names[i]),
-        h('div', { class: 'pp-sub' }, i === 0 ? '' : diffName(this.setup.difficulty)),
+        h('div', { class: 'pp-sub' }),
         h('div', { class: 'pp-tray' })),
       h('div', { class: 'pp-score' }, h('div', { class: 'pp-frames' }, '0'), h('div', { class: 'pp-pts' })));
     this.el = {};
-    const power = h('div', { class: 'power', title: 'Pull down and release to shoot' },
+    const power = h('div', { class: 'power' },
       h('div', { class: 'power-track' }, h('div', { class: 'power-fill' }), h('div', { class: 'power-cue' })),
-      h('div', { class: 'power-label' }, 'Power'));
-    const spin = h('div', { class: 'spin', title: 'Where the cue tip hits the cue ball' }, h('div', { class: 'spin-ball' }, h('div', { class: 'spin-dot' })), h('div', { class: 'spin-label' }, 'Spin'));
+      h('div', { class: 'power-label' }));
+    const spin = h('div', { class: 'spin' }, h('div', { class: 'spin-ball' }, h('div', { class: 'spin-dot' })), h('div', { class: 'spin-label' }));
     this.hudEl = h('div', { class: 'hud' },
       h('div', { class: 'hud-top' }, panel(0),
         h('div', { class: 'hud-mid' }, h('div', { class: 'hud-rules' }), h('div', { class: 'hud-status' }), h('div', { class: 'hud-think' }, h('i'), h('i'), h('i'))),
         panel(1)),
-      h('button', { class: 'hud-pause', 'aria-label': 'Pause', onClick: () => this.onPause && this.onPause() }, h('span'), h('span')),
+      h('button', { class: 'hud-pause', onClick: () => this.onPause && this.onPause() }, h('span'), h('span')),
       h('div', { class: 'banners' }),
       h('div', { class: 'quip', role: 'status' }),
       power, spin,
@@ -719,6 +723,7 @@ export class Game {
     this.el = { banners: q('.banners'), quip: q('.quip'), status: q('.hud-status'), rules: q('.hud-rules'), hint: q('.hud-hint'),
       pfill: q('.power-fill'), pcue: q('.power-cue'), power, spinDot: q('.spin-dot'), spin, think: q('.hud-think'),
       pp: [q('.pp0'), q('.pp1')] };
+    this.labelHud();
     // power bar: drag down, release to shoot
     const track = q('.power-track');
     const setFrom = (e) => {
@@ -749,6 +754,25 @@ export class Game {
     this.updateSpinWidget();
   }
 
+  /** The fixed texts of the HUD. */
+  labelHud() {
+    const q = (s) => this.hudEl.querySelector(s);
+    q('.pp1 .pp-sub').textContent = t(DIFFICULTIES.find((d) => d.id === this.setup.difficulty)?.name || '');
+    q('.power').title = t('Pull down and release to shoot');
+    q('.power-label').textContent = t('Power');
+    q('.spin').title = t('Where the cue tip hits the cue ball');
+    q('.spin-label').textContent = t('Spin');
+    q('.hud-pause').setAttribute('aria-label', t('Pause'));
+  }
+
+  /** Shows the HUD in the new language. */
+  langChanged() {
+    if (!this.hudEl) return;
+    this.labelHud();
+    this.updateHud();
+    if (this.el.hint.classList.contains('in')) this.hint();
+  }
+
   updateSpinWidget() {
     if (!this.el || !this.el.spinDot) return;
     this.el.spinDot.style.left = `${50 + this.aim.side * 50}%`;
@@ -767,22 +791,22 @@ export class Game {
   updateHud() {
     if (!this.hudEl || !this.st) return;
     const st = this.st, r = this.rules, snooker = r.kind === 'snooker';
-    this.el.rules.textContent = `${r.def.name} · Frame ${this.frameNo} · Race to ${this.setup.raceTo}`;
+    this.el.rules.textContent = `${t(r.def.name)} · ${t('Frame {n}', { n: this.frameNo })} · ${t('Race to {n}', { n: this.setup.raceTo })}`;
     const stat = [];
-    if (st.isBreak) stat.push('Break');
+    if (st.isBreak) stat.push(t('Break'));
     const s = r.status(st, st.turn);
-    if (s && s !== 'Break') stat.push(s);
-    if (st.ballInHand && !st.isBreak) stat.push('Ball in hand');
-    if (snooker && st.run > 0) stat.push(`Break ${st.run}`);
-    if (!snooker && st.run > 1) stat.push(`Run ${st.run}`);
-    this.el.status.textContent = `${st.turn === 0 ? 'Your shot' : `${this.names[st.turn].split(' ')[0]} to play`}${stat.length ? ' · ' + stat.join(' · ') : ''}`;
+    if (s) stat.push(ruleText(s));
+    if (st.ballInHand && !st.isBreak) stat.push(t('Ball in hand'));
+    if (snooker && st.run > 0) stat.push(t('Break {n}', { n: st.run }));
+    if (!snooker && st.run > 1) stat.push(t('Run {n}', { n: st.run }));
+    this.el.status.textContent = `${st.turn === 0 ? t('Your shot') : t('{name} to play', { name: this.names[st.turn].split(' ')[0] })}${stat.length ? ' · ' + stat.join(' · ') : ''}`;
     for (let i = 0; i < 2; i++) {
       const pp = this.el.pp[i];
       pp.classList.toggle('active', st.turn === i && !st.over);
       pp.querySelector('.pp-frames').textContent = String(this.frames[i]);
       pp.querySelector('.pp-pts').textContent = snooker ? String(st.scores[i]) : '';
       const sub = pp.querySelector('.pp-sub');
-      if (i === 0 && this.player) sub.textContent = `Lv ${this.player.level} · ${this.player.title}`;
+      if (i === 0 && this.player) sub.textContent = `${t('Lv {n}', { n: this.player.level })} · ${t(this.player.title)}`;
       this.fillTray(pp.querySelector('.pp-tray'), i);
     }
   }
@@ -801,9 +825,8 @@ export class Game {
     const on = new Set(this.balls.filter((b) => b.on).map((b) => b.id));
     if (r.kind === 'snooker') {
       if (st.turn === p && !st.over) {
-        const t = r.legalTargets(st, this.balls);
-        const label = st.ballOn === 'red' ? 'Red' : st.ballOn === 'colour' ? 'Any colour' : (r.info[t[0]] || {}).name || '';
-        el.replaceChildren(h('span', { class: 'tray-txt' }, `On: ${label}`));
+        const label = st.ballOn === 'colour' ? N_('any colour') : r.info[r.legalTargets(st, this.balls)[0]]?.name || '';
+        el.replaceChildren(h('span', { class: 'tray-txt' }, t('On: {ball}', { ball: t(label) })));
       } else el.replaceChildren();
       return;
     }
@@ -813,7 +836,7 @@ export class Game {
       return;
     }
     const g = st.groups[p];
-    if (!g) { el.replaceChildren(h('span', { class: 'tray-txt' }, st.isBreak ? '' : 'Open table')); return; }
+    if (!g) { el.replaceChildren(h('span', { class: 'tray-txt' }, st.isBreak ? '' : t('Open table'))); return; }
     for (const [idS, info] of Object.entries(r.info)) {
       const id = Number(idS);
       if (info.group === g) icons.push(ballIcon(id, !on.has(id)));
@@ -842,7 +865,7 @@ export class Game {
     const list = this.opp.quips && this.opp.quips[kind];
     if (!list || !list.length) return;
     const q = this.el.quip;
-    q.textContent = list[Math.floor(this.rng() * list.length)];
+    q.textContent = t(list[Math.floor(this.rng() * list.length)]);
     q.classList.remove('in'); void q.offsetWidth; q.classList.add('in');
     clearTimeout(this.quipT);
     this.quipT = setTimeout(() => q.classList.remove('in'), 2600);
@@ -852,8 +875,8 @@ export class Game {
     if (!this.el || !this.el.hint) return;
     if (text === undefined) {
       const touch = matchMedia('(pointer: coarse)').matches;
-      if (this.state === 'place') text = touch ? 'Ball in hand: drag the cue ball, lift to place' : 'Ball in hand: move the cue ball and click to place';
-      else text = touch ? 'Drag on the table to aim · pull the power bar down and let go to shoot' : 'Move to aim · press, pull back and release to shoot · wheel for fine aim';
+      if (this.state === 'place') text = touch ? t('Ball in hand: drag the cue ball, lift to place') : t('Ball in hand: move the cue ball and click to place');
+      else text = touch ? t('Drag on the table to aim · pull the power bar down and let go to shoot') : t('Move to aim · press, pull back and release to shoot · wheel for fine aim');
     }
     this.el.hint.textContent = text;
     this.el.hint.classList.toggle('in', !!text);
@@ -863,7 +886,3 @@ export class Game {
 }
 
 function running(g) { return g.running; }
-
-function diffName(id) {
-  return { superEasy: 'Super Easy', easy: 'Easy', normal: 'Normal', hard: 'Hard', superHard: 'Super Hard', insane: 'Insane' }[id] || id;
-}

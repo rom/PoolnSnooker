@@ -1,6 +1,8 @@
 // Small DOM helpers shared by all screens. No framework: elements are
 // built with h() and screens replace the contents of #app.
 
+import { locale, onLang } from './i18n.js';
+
 /**
  * Create an element. props: class, text, html (trusted strings only),
  * on<Event> handlers, dataset via data-*, attributes otherwise.
@@ -36,7 +38,7 @@ export function fmtNum(n, compact = false) {
     const units = [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
     for (const [v, s] of units) if (Math.abs(n) >= v) return (n / v).toFixed(n % v === 0 ? 0 : 1).replace(/\.0$/, '') + s;
   }
-  return n.toLocaleString('en-US');
+  return n.toLocaleString(locale());
 }
 
 export function escapeHTML(s) {
@@ -46,10 +48,10 @@ export function escapeHTML(s) {
 /** Show a short message at the top of the screen. */
 export function toast(msg, kind = 'info', ms = 2600) {
   const root = document.getElementById('toast-root');
-  const t = h('div', { class: `toast toast-${kind}`, role: 'status' }, msg);
-  root.append(t);
-  requestAnimationFrame(() => t.classList.add('in'));
-  setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 400); }, ms);
+  const el = h('div', { class: `toast toast-${kind}`, role: 'status' }, msg);
+  root.append(el);
+  requestAnimationFrame(() => el.classList.add('in'));
+  setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 400); }, ms);
 }
 
 let modalStack = [];
@@ -57,8 +59,9 @@ let modalStack = [];
 /**
  * Open a modal dialog. Returns { el, close }. onClose runs once.
  * opts: { title, body (Node), actions: [{label, primary, onClick}], dismissable, className }
+ * texts() returns the title, body and actions; it runs again when the language changes.
  */
-export function modal(opts) {
+export function modal(opts, texts) {
   const root = document.getElementById('modal-root');
   const prevFocus = document.activeElement;
   let closed = false;
@@ -72,23 +75,33 @@ export function modal(opts) {
     if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true });
     opts.onClose && opts.onClose();
   };
-  const actions = (opts.actions || []).map((a) =>
-    h('button', { class: `btn ${a.primary ? 'btn-primary' : ''} ${a.className || ''}`, onClick: () => { a.onClick ? a.onClick(close) : close(); } }, a.label));
-  const box = h('div', { class: `modal ${opts.className || ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': opts.title || 'Dialog' },
-    opts.title ? h('h2', { class: 'modal-title' }, opts.title) : null,
-    h('div', { class: 'modal-body' }, opts.body || null),
-    actions.length ? h('div', { class: 'modal-actions' }, actions) : null);
+  const box = h('div', { class: `modal ${opts.className || ''}`, role: 'dialog', 'aria-modal': 'true' });
+  const fill = () => {
+    const { title, body, actions } = texts();
+    box.setAttribute('aria-label', title);
+    box.replaceChildren(
+      h('h2', { class: 'modal-title' }, title),
+      h('div', { class: 'modal-body' }, body),
+      h('div', { class: 'modal-actions' }, actions.map((a) =>
+        h('button', { class: `btn ${a.primary ? 'btn-primary' : ''} ${a.className || ''}`, onClick: () => { a.onClick ? a.onClick(close) : close(); } }, a.label))));
+  };
+  fill();
   const wrap = h('div', { class: 'modal-wrap', onClick: (e) => { if (e.target === wrap && opts.dismissable !== false) close(); } }, box);
   root.append(wrap);
-  requestAnimationFrame(() => {
-    wrap.classList.add('in');
+  const focus = () => {
     const f = box.querySelector('[autofocus]') || box.querySelector('.btn-primary') || box.querySelector('button, input, select, [tabindex]');
     if (f) f.focus({ preventScroll: true });
+  };
+  requestAnimationFrame(() => {
+    wrap.classList.add('in');
+    focus();
   });
-  const api = { el: box, close, dismissable: opts.dismissable !== false };
+  const api = { el: box, close, dismissable: opts.dismissable !== false, relabel: () => { fill(); focus(); } };
   modalStack.push(api);
   return api;
 }
+
+onLang(() => modalStack.forEach((m) => m.relabel()));
 
 export function topModal() { return modalStack[modalStack.length - 1] || null; }
 

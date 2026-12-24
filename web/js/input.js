@@ -55,6 +55,7 @@ window.addEventListener('keydown', (e) => {
     c(e.code === 'Escape' ? null : e.code);
     return;
   }
+  if (e.target.closest?.('#lang-flags')) return; // the flags are not part of the game
   if (typingIn(e.target) && e.code !== 'Escape' && e.code !== 'Enter') return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const actions = settings.keyMap().get(e.code) || [];
